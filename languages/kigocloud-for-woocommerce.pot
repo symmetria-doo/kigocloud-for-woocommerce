@@ -989,6 +989,12 @@ msgstr ""
 msgid "Gift voucher %s"
 msgstr ""
 
+#. translators: %s: gift voucher number
+#: includes/class-woo-kigocloud-gift-voucher.php
+#, php-format
+msgid "Paid with gift voucher %s"
+msgstr ""
+
 #. translators: 1: number of the invoice, 2: number of the cancellation (storno) invoice
 #: includes/class-woo-kigocloud-request.php
 #, php-format

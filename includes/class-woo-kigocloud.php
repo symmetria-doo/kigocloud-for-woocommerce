@@ -45,7 +45,7 @@ class Woo_KigoCloud {
      *
      * @since 1.0.0
      */
-    const PLUGIN_VERSION = '2.3.5';
+    const PLUGIN_VERSION = '2.3.6';
 
     /**
      * Is WooCommerce active? Without it the plugin only publishes the price
@@ -272,6 +272,13 @@ class Woo_KigoCloud {
         $this->loader->add_filter('woocommerce_get_shop_coupon_data', $plugin_gift_voucher, 'virtual_coupon', 10, 3);
         $this->loader->add_action('woocommerce_checkout_create_order_coupon_item', $plugin_gift_voucher, 'mark_order_coupon', 10, 3);
         $this->loader->add_filter('woocommerce_cart_totals_coupon_label', $plugin_gift_voucher, 'coupon_label', 10, 2);
+        // multi-purpose voucher: a payment row of the whole order, without tax (since 2.3.6)
+        $this->loader->add_action('woocommerce_cart_calculate_fees', $plugin_gift_voucher, 'cart_payment', 1000);
+        $this->loader->add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', $plugin_gift_voucher, 'fee_taxes', 10, 3);
+        $this->loader->add_filter('woocommerce_cart_totals_coupon_html', $plugin_gift_voucher, 'coupon_html', 10, 3);
+        $this->loader->add_action('woocommerce_checkout_create_order_fee_item', $plugin_gift_voucher, 'mark_order_fee', 10, 3);
+        $this->loader->add_action('woocommerce_order_item_fee_after_calculate_taxes', $plugin_gift_voucher, 'order_fee_taxes', 10, 1);
+        $this->loader->add_action('woocommerce_order_after_calculate_totals', $plugin_gift_voucher, 'order_totals', 10, 2);
 
         // Deposit (povratna naknada) field on the product and the variation
         $plugin_deposit = new Woo_KigoCloud_Deposit();

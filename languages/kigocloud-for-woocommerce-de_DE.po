@@ -451,3 +451,10 @@ msgstr "Produkte im Shop ohne Basispreis: %1$d. Kigo.Cloud hat keinen Artikel mi
 
 msgid "The SKU of a product and of each variation must be the same as the item code (šifra) in Kigo.Cloud: correct the SKU here or the code in Kigo.Cloud, or link the product to its items in Kigo.Cloud (WooCommerce, Spajanje s trgovinom)."
 msgstr "Die Artikelnummer (SKU) des Produkts und jeder Variante muss gleich dem Artikelcode (šifra) in Kigo.Cloud sein: korrigieren Sie die SKU hier oder den Code in Kigo.Cloud, oder verknüpfen Sie das Produkt in Kigo.Cloud mit seinen Artikeln (WooCommerce, Spajanje s trgovinom)."
+
+#. translators: %s: gift voucher number
+#: includes/class-woo-kigocloud-gift-voucher.php
+#, php-format
+msgid "Paid with gift voucher %s"
+msgstr "Bezahlt mit Geschenkgutschein %s"
+

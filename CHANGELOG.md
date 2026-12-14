@@ -4,6 +4,16 @@ All notable changes to KigoCloud for WooCommerce are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.6] - 2026-12-14
+
+### Added
+- Multi-purpose gift vouchers of Kigo.Cloud (`purpose: multi` in `giftVoucher/check`, Kigo.Cloud from 14.12.2026) are a payment, not a discount: VAT was not charged when the voucher was sold, so it pays the goods, the deposit (povratna naknada) and the delivery, and the order keeps the full amount and the full VAT. The voucher still goes in the coupon field; the coupon takes nothing off (amount 0, no "-0,00" beside it) and a fee row "Paid with gift voucher K4A9-HVB8" (`kigocloud-gift-voucher-<code>`, not taxable) pays what is left on the voucher, at most what is due. The cart tax WooCommerce gives a negative fee is taken off it (`woocommerce_cart_totals_get_fees_from_cart_taxes`), so the row pays the tax as well and the VAT of the goods stays as it is. Before, a WooCommerce coupon never covered the deposit and the delivery, so a buyer whose voucher covered the goods still paid them (Beeraj, order #2437: 0,61 EUR).
+- The fee row on the order keeps the voucher number (`_kigocloud_gift_voucher_payment`) and the amount it paid at checkout (`_kigocloud_gift_voucher_wanted`). `WC_Abstract_Order::calculate_totals` (checkout, Recalculate in the admin) caps a negative fee at the total without tax; after it (`woocommerce_order_after_calculate_totals`) the row pays the amount due with tax again, at most the amount of checkout, and its tax stays empty (`woocommerce_order_item_fee_after_calculate_taxes`).
+- The invoice request sends the voucher in `gift_vouchers` with the amount of the row and leaves the row out of the lines; Kigo.Cloud records it as payment "Ostalo" and the payment method of the order for the rest, as at the shop's own POS.
+
+### Unchanged
+- Single-purpose vouchers (VAT charged when sold, `purpose: single`, or a Kigo.Cloud that does not send `purpose` yet) work as before: a discount on the goods.
+
 ## [2.3.5] - 2026-11-24
 
 ### Fixed

@@ -528,6 +528,9 @@ if (!class_exists('Woo_KigoCloud_Request')) {
                 if ($fee->get_meta(Woo_KigoCloud_Deposit::FEE_META, true)) {
                     continue; // the deposit row: already in the lines as pet
                 }
+                if (Woo_KigoCloud_Gift_Voucher::is_payment_fee($fee)) {
+                    continue; // paid with a multi-purpose voucher: goes in gift_vouchers, not as an item
+                }
                 $fee_name = $fee->get_name(); // Fee name
                 $fee_total = $fee->get_total(); // Fee amount
                 $fee_tax = $fee->get_total_tax(); // Fee tax

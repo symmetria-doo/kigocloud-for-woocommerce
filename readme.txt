@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.3.5
+Stable tag: 2.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,10 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.3.6 =
+* Multi-purpose gift vouchers of Kigo.Cloud pay the whole order: goods, deposit (povratna naknada) and delivery, with VAT. The order shows a row "Paid with gift voucher" and keeps the full amount and the full VAT, as the invoice in Kigo.Cloud does, where the voucher is the payment "Ostalo". Before, a voucher in the coupon field took off only the goods, so the buyer still paid the deposit and the delivery.
+* Single-purpose vouchers work as before.
 
 = 2.3.5 =
 * A variation without its own SKU no longer takes the base price of the item that has its product's SKU. WooCommerce shows the product's SKU on such a variation, so every variation of a printer (filter, ink, the printer itself) showed the base price of one item, or a printer showed the base price of an ink coded like the product. The product's SKU now counts only for its only variation; other variations need their own SKU, or the link from Kigo.Cloud.
