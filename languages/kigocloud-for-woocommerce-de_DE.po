@@ -458,3 +458,18 @@ msgstr "Die Artikelnummer (SKU) des Produkts und jeder Variante muss gleich dem 
 msgid "Paid with gift voucher %s"
 msgstr "Bezahlt mit Geschenkgutschein %s"
 
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "Prices are entered without tax and the tax is rounded on each line"
+msgstr "Preise sind ohne Steuer eingegeben und die Steuer wird pro Position gerundet"
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "WooCommerce rounds the tax on each order line, so a line can be a fraction of a cent above the price with tax the customer sees (for example 23.992 + 6.00 = 29.992 instead of 29.99). The KigoCloud invoice then shows the difference as a discount of -0.01 %."
+msgstr "WooCommerce rundet die Steuer in jeder Bestellposition, daher kann eine Position einen Bruchteil eines Cents über dem Preis mit Steuer liegen, den der Kunde sieht (zum Beispiel 23,992 + 6,00 = 29,992 statt 29,99). Die Rechnung in KigoCloud zeigt den Unterschied dann als Rabatt von -0,01 %."
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "In WooCommerce tax settings, turn on Rounding: \"Round tax at subtotal level, instead of rounding per line\". Prices and tax rates stay the same."
+msgstr "Schalten Sie in den Steuereinstellungen von WooCommerce Rundung ein: \"Steuern auf der Ebene der Zwischensumme runden, statt pro Position zu runden\". Preise und Steuersätze bleiben gleich."
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "Open tax settings"
+msgstr "Steuereinstellungen öffnen"

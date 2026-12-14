@@ -1405,3 +1405,19 @@ msgstr "Proizvoda u trgovini bez bazne cijene: %1$d. Kigo.Cloud nema artikl s nj
 
 msgid "The SKU of a product and of each variation must be the same as the item code (šifra) in Kigo.Cloud: correct the SKU here or the code in Kigo.Cloud, or link the product to its items in Kigo.Cloud (WooCommerce, Spajanje s trgovinom)."
 msgstr "Šifra (SKU) proizvoda i svake varijante mora biti ista kao šifra artikla u Kigo.Cloudu: ispravite šifru ovdje ili u Kigo.Cloudu, ili proizvod spojite s artiklima u Kigo.Cloudu (WooCommerce, Spajanje s trgovinom)."
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "Prices are entered without tax and the tax is rounded on each line"
+msgstr "Cijene su upisane bez poreza, a porez se zaokružuje u svakom retku"
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "WooCommerce rounds the tax on each order line, so a line can be a fraction of a cent above the price with tax the customer sees (for example 23.992 + 6.00 = 29.992 instead of 29.99). The KigoCloud invoice then shows the difference as a discount of -0.01 %."
+msgstr "WooCommerce zaokružuje porez u svakom retku narudžbe, pa redak može biti dio centa veći od cijene s porezom koju kupac vidi (na primjer 23,992 + 6,00 = 29,992 umjesto 29,99). Račun u KigoCloudu tada tu razliku pokaže kao rabat od -0,01 %."
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "In WooCommerce tax settings, turn on Rounding: \"Round tax at subtotal level, instead of rounding per line\". Prices and tax rates stay the same."
+msgstr "U postavkama poreza u WooCommerceu uključite Zaokruživanje: \"Zaokružite porez na razini međuzbroj, umjesto zaokruživanja po retku\". Cijene i porezne stope ostaju iste."
+
+#: admin/class-woo-kigocloud-admin-page.php
+msgid "Open tax settings"
+msgstr "Otvori postavke poreza"

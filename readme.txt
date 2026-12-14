@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.3.6
+Stable tag: 2.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.3.7 =
+* The Orders tab warns when prices are entered without tax and WooCommerce rounds the tax on each line. Then an order line can be a fraction of a cent above the price with tax the customer sees (23.992 + 6.00 = 29.992 instead of 29.99) and the Kigo.Cloud invoice shows a discount of -0.01 %. The warning names the setting that fixes it (Rounding: round tax at subtotal level) and links to the tax settings. Nothing else changes.
 
 = 2.3.6 =
 * Multi-purpose gift vouchers of Kigo.Cloud pay the whole order: goods, deposit (povratna naknada) and delivery, with VAT. The order shows a row "Paid with gift voucher" and keeps the full amount and the full VAT, as the invoice in Kigo.Cloud does, where the voucher is the payment "Ostalo". Before, a voucher in the coupon field took off only the goods, so the buyer still paid the deposit and the delivery.

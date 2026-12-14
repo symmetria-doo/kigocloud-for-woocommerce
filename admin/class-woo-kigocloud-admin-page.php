@@ -825,6 +825,7 @@ class Woo_KigoCloud_Admin_Page
 
     private function render_tab_orders()
     {
+        $this->render_tax_rounding_warning();
         ?>
         <div class="kc-card">
             <h2><?php esc_html_e('Order options', 'kigocloud-for-woocommerce'); ?></h2>
@@ -866,6 +867,31 @@ class Woo_KigoCloud_Admin_Page
                 <?php esc_html_e('For each enabled gateway, choose the document type, payment method, and the order status that triggers the KigoCloud API call.', 'kigocloud-for-woocommerce'); ?>
             </p>
             <?php $this->render_gateways_table(); ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * Prices entered without tax and the tax rounded on each line: WooCommerce rounds the tax of every
+     * order line to the cent, so a line can be a fraction of a cent above the price with tax the buyer
+     * sees (23.992 + 6.00 = 29.992 for 29.99). The line goes to Kigo.Cloud as it is and the invoice shows
+     * the difference as a discount of -0.01 %. Rounding at the subtotal keeps the tax of the line
+     * unrounded, so the line is the price with tax. Shown only for that pair of settings.
+     */
+    private function render_tax_rounding_warning()
+    {
+        if (!function_exists('wc_tax_enabled') || !wc_tax_enabled()) {
+            return;
+        }
+        if (get_option('woocommerce_prices_include_tax') === 'yes' || get_option('woocommerce_tax_round_at_subtotal') === 'yes') {
+            return;
+        }
+        ?>
+        <div class="notice notice-warning inline">
+            <p><strong><?php esc_html_e('Prices are entered without tax and the tax is rounded on each line', 'kigocloud-for-woocommerce'); ?></strong></p>
+            <p><?php esc_html_e('WooCommerce rounds the tax on each order line, so a line can be a fraction of a cent above the price with tax the customer sees (for example 23.992 + 6.00 = 29.992 instead of 29.99). The KigoCloud invoice then shows the difference as a discount of -0.01 %.', 'kigocloud-for-woocommerce'); ?></p>
+            <p><?php esc_html_e('In WooCommerce tax settings, turn on Rounding: "Round tax at subtotal level, instead of rounding per line". Prices and tax rates stay the same.', 'kigocloud-for-woocommerce'); ?></p>
+            <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wc-settings&tab=tax')); ?>"><?php esc_html_e('Open tax settings', 'kigocloud-for-woocommerce'); ?></a></p>
         </div>
         <?php
     }
