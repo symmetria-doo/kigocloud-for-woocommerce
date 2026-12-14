@@ -1353,3 +1353,12 @@ msgstr ""
 #: admin/class-woo-kigocloud-admin-page.php
 msgid "Open tax settings"
 msgstr ""
+
+#: includes/class-woo-kigocloud-request.php
+msgid "Send to KigoCloud"
+msgstr ""
+
+#. translators: %s: the reason KigoCloud gave
+#: includes/class-woo-kigocloud-request.php
+msgid "KigoCloud: the document was not created. %s"
+msgstr ""

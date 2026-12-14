@@ -45,7 +45,7 @@ class Woo_KigoCloud {
      *
      * @since 1.0.0
      */
-    const PLUGIN_VERSION = '2.3.7';
+    const PLUGIN_VERSION = '2.3.8';
 
     /**
      * Is WooCommerce active? Without it the plugin only publishes the price
@@ -266,6 +266,9 @@ class Woo_KigoCloud {
 
         $this->loader->add_action('woocommerce_order_status_changed', $plugin_request, 'on_order_status_change',14,3);
         $this->loader->add_action('woocommerce_order_status_changed', $plugin_request, 'on_order_cancelled', 15, 3);
+        // order screen: send an order without a document again (since 2.3.8)
+        $this->loader->add_filter('woocommerce_order_actions', $plugin_request, 'order_actions', 10, 2);
+        $this->loader->add_action('woocommerce_order_action_' . Woo_KigoCloud_Request::ORDER_ACTION, $plugin_request, 'on_order_action_send', 10, 1);
 
         // Kigo.Cloud gift voucher typed in the coupon field
         $plugin_gift_voucher = new Woo_KigoCloud_Gift_Voucher();

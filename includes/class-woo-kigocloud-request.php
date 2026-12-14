@@ -394,6 +394,81 @@ if (!class_exists('Woo_KigoCloud_Request')) {
 		    }
 	    }
 
+        /** Order action on the order screen that sends an order without a document again (since 2.3.8). */
+        const ORDER_ACTION = 'kigocloud_send_order';
+
+        /**
+         * Order with no KigoCloud document yet that the shop sends by its settings: placed (on hold,
+         * processing or completed), and a payment method with a document type, or paid by a gift voucher.
+         *
+         * @param WC_Order $order
+         * @return bool
+         */
+        private static function can_send_again($order)
+        {
+            if (!$order || Woo_KigoCloud_KigoKasa_Switch::is_kigokasa_active() || !self::has_credentials()) {
+                return false;
+            }
+            if (!empty($order->get_meta('_kigocloud_id_pos')) || !empty($order->get_meta('_kigokasa_id_pos'))) {
+                return false;
+            }
+            if (!in_array($order->get_status(), array('on-hold', 'processing', 'completed'), true)) {
+                return false;
+            }
+            if (self::is_voucher_only($order)) {
+                return true;
+            }
+            return get_option('kigocloud_pos_type-' . esc_attr($order->get_payment_method()), '0') !== '0';
+        }
+
+        /**
+         * Filter `woocommerce_order_actions`: "Send to KigoCloud" for an order whose sending failed
+         * (KigoCloud did not answer, refused the order), so it is sent without changing its status.
+         *
+         * @param array         $actions
+         * @param WC_Order|null $order
+         * @return array
+         */
+        public function order_actions($actions, $order = null)
+        {
+            if (!$order) {
+                global $theorder;
+                $order = $theorder;
+            }
+            if ($order instanceof WC_Order && self::can_send_again($order)) {
+                $actions[self::ORDER_ACTION] = __('Send to KigoCloud', 'kigocloud-for-woocommerce');
+            }
+            return $actions;
+        }
+
+        /**
+         * Action `woocommerce_order_action_kigocloud_send_order`: sends the order as a status change would,
+         * once (send_once). The answer goes to the order notes: the document number on success (as
+         * always), the reason from the log otherwise.
+         *
+         * @param WC_Order $order
+         */
+        public function on_order_action_send($order)
+        {
+            if (!self::can_send_again($order)) {
+                return;
+            }
+            $this->send_once($order);
+            $order->read_meta_data(true);
+            if (!empty($order->get_meta('_kigocloud_id_pos'))) {
+                return;
+            }
+            $reason = '';
+            foreach (array_reverse((array) get_option('kigocloud_recent_logs', array())) as $log) {
+                if (isset($log['order_id']) && (int) $log['order_id'] === (int) $order->get_id()) {
+                    $reason = isset($log['message']) ? (string) $log['message'] : '';
+                    break;
+                }
+            }
+            /* translators: %s: the reason KigoCloud gave */
+            $order->add_order_note(sprintf(__('KigoCloud: the document was not created. %s', 'kigocloud-for-woocommerce'), $reason));
+        }
+
         /**
          * Sends the order while holding a database lock, so two status changes
          * arriving together (payment callback and the customer's return) cannot

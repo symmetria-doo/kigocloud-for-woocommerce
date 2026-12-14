@@ -1421,3 +1421,12 @@ msgstr "U postavkama poreza u WooCommerceu uključite Zaokruživanje: \"Zaokruž
 #: admin/class-woo-kigocloud-admin-page.php
 msgid "Open tax settings"
 msgstr "Otvori postavke poreza"
+
+#: includes/class-woo-kigocloud-request.php
+msgid "Send to KigoCloud"
+msgstr "Pošalji u KigoCloud"
+
+#. translators: %s: the reason KigoCloud gave
+#: includes/class-woo-kigocloud-request.php
+msgid "KigoCloud: the document was not created. %s"
+msgstr "KigoCloud: dokument nije napravljen. %s"

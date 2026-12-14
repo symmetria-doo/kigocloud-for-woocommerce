@@ -473,3 +473,12 @@ msgstr "Schalten Sie in den Steuereinstellungen von WooCommerce Rundung ein: \"S
 #: admin/class-woo-kigocloud-admin-page.php
 msgid "Open tax settings"
 msgstr "Steuereinstellungen öffnen"
+
+#: includes/class-woo-kigocloud-request.php
+msgid "Send to KigoCloud"
+msgstr "An KigoCloud senden"
+
+#. translators: %s: the reason KigoCloud gave
+#: includes/class-woo-kigocloud-request.php
+msgid "KigoCloud: the document was not created. %s"
+msgstr "KigoCloud: Das Dokument wurde nicht erstellt. %s"
