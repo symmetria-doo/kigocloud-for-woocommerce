@@ -4,6 +4,11 @@ All notable changes to KigoCloud for WooCommerce are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.1] - 2026-12-15
+
+### Changed
+- readme.txt, README.md and the wordpress.org screenshots 1 (Connection tab with the API key) and 2 (Orders tab with rules) describe the rules per payment method of 2.4.0. No change in the code.
+
 ## [2.4.0] - 2026-12-15
 
 ### Added

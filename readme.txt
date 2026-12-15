@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -22,7 +22,7 @@ Croatian law requires every sale paid by card, cash or a similar method to be fi
 
 = What it does =
 
-* **Fiscalized invoice for every order.** Per payment method you choose the document (invoice or offer), the payment type on the invoice (card, transaction account, cash, other) and when it is created: when the order is placed or when it is completed.
+* **Fiscalized invoice for every order.** Per payment method you choose the payment type on the invoice (card, transaction account, cash, other) and add rules "when the order is [status] → [document]": an invoice when the order is placed, an invoice only when it is completed (cash on delivery), or an offer when it is placed and the invoice when it is completed (a card payment that is only authorized and charged when the goods are sent). The invoice is made from the offer of the same order in Kigo.Cloud, and each document type is made only once per order.
 * **R1 invoices for companies.** OIB (VAT number) and company fields on the checkout, with the OIB checksum validated. Works with the classic checkout and the block checkout (WooCommerce 8.6+).
 * **Invoice PDF to the customer** by e-mail, straight after the document is created.
 * **Invoices in the customer's language.** A customer outside Croatia can get the invoice and the e-mail in English, or in German for Germany, Austria, Switzerland and Liechtenstein.
@@ -52,10 +52,10 @@ On the Connection tab, the **Try with the demo account** button fills in the log
 1. In WordPress go to Plugins > Add New, search for "KigoCloud" and install and activate **KigoCloud for WooCommerce**. For orders WooCommerce must be active; without it the plugin publishes the price list only.
 2. Open **KigoCloud** in the admin menu.
 3. On the **Connection** tab enter an API key and the employee PIN, or the username, password and employee PIN of your Kigo.Cloud user, or click **Try with the demo account**.
-4. On the **Orders** tab choose the document type for each payment method you want fiscalized (Disabled leaves that payment method alone).
+4. On the **Orders** tab add a rule for each payment method you want fiscalized, for example "When the order is Placed → Invoice" (a payment method without rules is left alone).
 5. Optionally set up R1 fields on the **R1** tab and the sender on the **Email** tab, then click **Save all settings**.
 
-Nothing is sent to Kigo.Cloud until an API key, or a username and password, are saved and at least one payment method has a document type.
+Nothing is sent to Kigo.Cloud until an API key, or a username and password, are saved and at least one payment method has a rule.
 
 == Frequently Asked Questions ==
 
@@ -117,7 +117,7 @@ This plugin connects your shop to Kigo.Cloud (https://app.kigo.cloud), an invoic
 
 What is sent, and when:
 
-* **Order to invoice** (`https://app.kigo.cloud/hr/api/v1/invoice/create`, or `/en/` or `/de/` for a foreign customer): when an order reaches the status you chose for its payment method (placed or completed), or when you choose the order action "Send to KigoCloud" for an order without a document, and only for payment methods that have a document type. Sent: the order number, the items (name, SKU, quantity, price, VAT rate, discount), shipping, the payment type, the customer note, the customer's name or company name, OIB, address, city, postcode, country, shipping country, e-mail and phone, the number and amount of any Kigo.Cloud gift voucher used, the employee PIN, and your Kigo.Cloud login for authentication (the API key, or the username and the password as an MD5 hash).
+* **Order to invoice** (`https://app.kigo.cloud/hr/api/v1/invoice/create`, or `/en/` or `/de/` for a foreign customer): when an order reaches a status that has a rule for its payment method (for example placed or completed), or when you choose the order action "Send to KigoCloud" for an order without a document, and only for payment methods that have rules. Sent: the order number, the items (name, SKU, quantity, price, VAT rate, discount), shipping, the payment type, the customer note, the customer's name or company name, OIB, address, city, postcode, country, shipping country, e-mail and phone, the number and amount of any Kigo.Cloud gift voucher used, the employee PIN, and your Kigo.Cloud login for authentication (the API key, or the username and the password as an MD5 hash).
 * **Invoice PDF** (`https://app.kigo.cloud/hr/api/v1/invoice/getAsPdf/...`): right after the invoice is created, only for payment methods where sending the PDF to the customer is turned on. Sent: the document id and your Kigo.Cloud login. The PDF is e-mailed to the customer from your site.
 * **Gift voucher check** (`https://app.kigo.cloud/hr/api/v1/giftVoucher/check`): when a buyer types something shaped like a voucher number (XXXX-XXXX) in the cart's coupon field and no shop coupon has that code. Sent: the voucher number and your Kigo.Cloud login. No data about the buyer is sent. The answer (what is left on the voucher) is kept for two minutes.
 * **Order cancelled** (`https://app.kigo.cloud/hr/api/v1/invoice/cancelOrder`): once, when an order that already has a Kigo.Cloud document is set to cancelled or refunded. Sent: the order number, the employee PIN and your Kigo.Cloud login. Kigo.Cloud cancels the invoice, or releases the gift voucher reserved for an offer.
@@ -135,11 +135,14 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 == Screenshots ==
 
 1. Connection tab: your Kigo.Cloud login, or the demo account in one click.
-2. Orders tab: document type, payment type and trigger for each payment method.
+2. Orders tab: rules per payment method, for example an offer when a card payment is placed and the invoice when the order is completed.
 3. R1 tab: OIB and company fields on the checkout, with a preview.
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.4.1 =
+* Description and screenshots describe the rules per payment method of 2.4.0: the Orders tab with an offer when a card payment is placed and the invoice when the order is completed, and the Connection tab with the API key. No change in the code.
 
 = 2.4.0 =
 * Rules per payment method on the Orders tab: "When the order is [status] -> [document]", each with or without the PDF to the customer, added with "+ Add rule" and removed with x. Several rules make one document after another, for example an offer when the order is placed and the invoice when it is completed (card preauthorization), or offer, customer order or work order, then invoice. Statuses of other plugins can be used too.
@@ -348,6 +351,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 Older versions: https://github.com/symmetria-doo/kigocloud-for-woocommerce/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+Description and screenshots only, no change in the code.
 
 = 2.4.0 =
 Rules per payment method (offer when placed, invoice when completed, and other pairs). Orders are sent as before until the Orders tab is saved.

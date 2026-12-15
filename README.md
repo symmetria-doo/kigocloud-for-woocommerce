@@ -11,8 +11,7 @@ WordPress plugin that sends WooCommerce orders to the KigoCloud service. Handles
 ## Features
 
 - Sends WooCommerce orders to KigoCloud (`app.kigo.cloud`) as invoices or offers
-- Per-gateway document type and payment method mapping
-- Per-gateway choice of when to trigger the API call (Order Created / Order Completed)
+- Per-gateway payment method mapping and rules "when the order is [status] → [document]": invoice when placed, invoice when completed, or offer when placed and the invoice when completed (card preauthorization); the invoice is made from the offer of the same order, each document type once per order
 - R1 (B2B) customer fields on checkout: company name, address, city, postcode, OIB (VAT number)
 - Both classic checkout (shortcode) and block checkout (Gutenberg) supported. Uses the WooCommerce Additional Checkout Fields API on WC 8.6+
 - Custom meta-to-billing mapping for sites that already collect R1 data through other plugins
