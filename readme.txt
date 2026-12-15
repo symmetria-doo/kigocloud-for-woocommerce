@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.3.9
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,12 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.4.0 =
+* Rules per payment method on the Orders tab: "When the order is [status] -> [document]", each with or without the PDF to the customer, added with "+ Add rule" and removed with x. Several rules make one document after another, for example an offer when the order is placed and the invoice when it is completed (card preauthorization), or offer, customer order or work order, then invoice. Statuses of other plugins can be used too.
+* A document made after another one of the order is made from it in Kigo.Cloud, as on the Kigo.Cloud screen: it points to it, an offer is closed. Every document type is made at most once per order.
+* Nothing changes until the Orders tab is saved: the rules are read from the document type, Trigger on and Send PDF saved before, and orders are sent exactly as in 2.3.9. A payment method with one rule makes one document per order, as before.
+* Order notes and e-mails name customer orders and work orders.
 
 = 2.3.9 =
 * The Connection tab shows plainly that an API key is saved: a green box says the key is saved and used to log in, with the start of the key. The field for a new key and Remove are under "Replace or remove the key", and the username and password are folded away, as they are not used while a key is saved.
@@ -342,6 +348,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 Older versions: https://github.com/symmetria-doo/kigocloud-for-woocommerce/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Rules per payment method (offer when placed, invoice when completed, and other pairs). Orders are sent as before until the Orders tab is saved.
 
 = 2.2.23 =
 No VAT suffix after the base price of a product without tax.

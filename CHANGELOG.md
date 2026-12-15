@@ -4,6 +4,18 @@ All notable changes to KigoCloud for WooCommerce are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-15
+
+### Added
+- Rules per payment method (`kigocloud_rules-{gateway}`, JSON list of status, document type and PDF; `Woo_KigoCloud_Rules`): when the order reaches a status, a Kigo.Cloud document of a type is made (offer, customer order, work order, invoice). Status `placed` is the first time the order is on hold, processing or completed (the old "Order created"); any WooCommerce status, also of other plugins.
+- A document made after another one of the order is sent with `from_pos_type` (Kigo.Cloud from 15.12.2026): Kigo.Cloud makes it from the order's earlier document with the same internal number, as on its screen, and answers a repeated one with the existing document. The order keeps its documents in `_kigocloud_docs`; `_kigocloud_id_pos`, `_kigocloud_pos_number` and `_kigocloud_doc_type` hold the last one.
+
+### Changed
+- The Orders tab shows the rules instead of Document type, Trigger on and Send PDF. Those options are no longer registered, so saving leaves them for an older version.
+
+### Unchanged
+- Until the Orders tab is saved the rules are read from the old options with the comparisons of 2.3.9. An existing document blocks a new one unless the rules of the method make its type too; with one rule "Send to KigoCloud" works as in 2.3.9.
+
 ## [2.3.6] - 2026-12-14
 
 ### Added
