@@ -183,6 +183,19 @@ msgstr "Entfernen"
 msgid "Saved key: %s"
 msgstr "Gespeicherter Schlüssel: %s"
 
+msgid "The API key is saved and used to log in."
+msgstr "Der API-Schlüssel ist gespeichert und wird für die Anmeldung verwendet."
+
+#, php-format
+msgid "Key: %s"
+msgstr "Schlüssel: %s"
+
+msgid "Replace or remove the key"
+msgstr "Schlüssel ersetzen oder entfernen"
+
+msgid "Not used while an API key is saved."
+msgstr "Wird nicht verwendet, solange ein API-Schlüssel gespeichert ist."
+
 msgid "Test connection"
 msgstr "Verbindung testen"
 

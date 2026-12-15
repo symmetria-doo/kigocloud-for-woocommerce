@@ -80,6 +80,9 @@
             if (apiKey) { apiKey.value = ''; }
             var removeKey = document.getElementById('kigocloud_api_key_remove');
             if (removeKey) { removeKey.checked = true; }
+            // With a saved key these fields are folded away: open them so the change shows.
+            var folded = document.querySelectorAll('details.kc-key-change, details.kc-legacy');
+            for (var i = 0; i < folded.length; i++) { folded[i].open = true; }
             var hint = document.getElementById('kigocloud-use-demo-hint');
             if (hint) { hint.style.display = ''; }
         });

@@ -686,6 +686,19 @@ msgstr "Ukloni"
 msgid "Saved key: %s"
 msgstr "Spremljeni ključ: %s"
 
+msgid "The API key is saved and used to log in."
+msgstr "API ključ je spremljen i koristi se za prijavu."
+
+#, php-format
+msgid "Key: %s"
+msgstr "Ključ: %s"
+
+msgid "Replace or remove the key"
+msgstr "Zamijeni ili ukloni ključ"
+
+msgid "Not used while an API key is saved."
+msgstr "Ne koristi se dok je API ključ spremljen."
+
 msgid "Test connection"
 msgstr "Testiraj vezu"
 

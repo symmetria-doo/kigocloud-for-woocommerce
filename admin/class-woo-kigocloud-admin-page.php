@@ -200,6 +200,24 @@ class Woo_KigoCloud_Admin_Page
             .kigocloud-admin .kc-legacy-title td { padding: 6px 0 0; }
             .kigocloud-admin .kc-legacy-title strong { font-size: 14px; }
             .kigocloud-admin .kc-legacy-title p { color: #50575e; margin: 4px 0 0; }
+            .kigocloud-admin .kc-key-saved {
+                display: flex; align-items: flex-start; gap: 10px; max-width: 480px;
+                padding: 12px 14px; background: #edfaef; border: 1px solid #b8e6bf;
+                border-left: 4px solid #00a32a; border-radius: 4px;
+            }
+            .kigocloud-admin .kc-key-saved .dashicons { color: #00a32a; font-size: 24px; width: 24px; height: 24px; }
+            .kigocloud-admin .kc-key-saved strong { font-size: 14px; color: #1d2327; }
+            .kigocloud-admin .kc-key-saved-code { margin-top: 4px; color: #50575e; }
+            .kigocloud-admin .kc-key-saved code { background: #fff; }
+            .kigocloud-admin details.kc-key-change { margin-top: 10px; }
+            .kigocloud-admin details.kc-key-change > summary,
+            .kigocloud-admin details.kc-legacy > summary { cursor: pointer; color: #2271b1; }
+            .kigocloud-admin details.kc-key-change[open] > summary { margin-bottom: 8px; }
+            .kigocloud-admin details.kc-legacy {
+                margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0f0f1;
+            }
+            .kigocloud-admin details.kc-legacy > summary strong { color: #50575e; font-weight: 600; }
+            .kigocloud-admin details.kc-legacy > summary span { color: #646970; margin-left: 6px; }
             .kigocloud-admin .form-table th { padding: 14px 10px 14px 0; width: 220px; }
             .kigocloud-admin .form-table td input[type=text],
             .kigocloud-admin .form-table td input[type=email],
@@ -525,6 +543,7 @@ class Woo_KigoCloud_Admin_Page
             <table class="form-table" role="presentation">
                 <?php
                 $accepts_key = Woo_KigoCloud_Request::accepts_api_key();
+                $saved_key   = '';
                 if ($accepts_key) {
                     $saved_key = trim((string) get_option('kigocloud_api_key', ''));
                     ?>
@@ -532,22 +551,52 @@ class Woo_KigoCloud_Admin_Page
                         <th scope="row"><label for="kigocloud_api_key"><?php esc_html_e('API key', 'kigocloud-for-woocommerce'); ?></label></th>
                         <td>
                             <?php if ($saved_key !== ''): ?>
-                                <p class="kc-saved-key"><?php
-                                    printf(
-                                        /* translators: %s: start of the saved key, e.g. kgc_7097c7d7… */
-                                        esc_html__('Saved key: %s', 'kigocloud-for-woocommerce'),
-                                        '<code>' . esc_html(self::mask_api_key($saved_key)) . '</code>'
-                                    );
+                                <?php
+                                // A saved key is never shown back, so an empty field looked like
+                                // no key at all: the box says plainly that one is saved and in use,
+                                // and the field to replace it stays folded away.
                                 ?>
-                                    <label style="margin-left:12px;"><input type="checkbox" id="kigocloud_api_key_remove" name="kigocloud_api_key_remove" value="1" />
-                                    <?php esc_html_e('Remove', 'kigocloud-for-woocommerce'); ?></label></p>
-                            <?php endif; ?>
-                            <input type="password" id="kigocloud_api_key" name="kigocloud_api_key" value="" autocomplete="new-password"
-                                   placeholder="<?php echo esc_attr($saved_key !== '' ? __('New key (leave empty to keep the saved one)', 'kigocloud-for-woocommerce') : 'kgc_...'); ?>" />
+                                <div class="kc-key-saved">
+                                    <span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+                                    <div>
+                                        <strong><?php esc_html_e('The API key is saved and used to log in.', 'kigocloud-for-woocommerce'); ?></strong>
+                                        <div class="kc-key-saved-code"><?php
+                                            printf(
+                                                /* translators: %s: start of the saved key, e.g. kgc_7097c7d7… */
+                                                esc_html__('Key: %s', 'kigocloud-for-woocommerce'),
+                                                '<code>' . esc_html(self::mask_api_key($saved_key)) . '</code>'
+                                            );
+                                        ?></div>
+                                    </div>
+                                </div>
+                                <details class="kc-key-change">
+                                    <summary><?php esc_html_e('Replace or remove the key', 'kigocloud-for-woocommerce'); ?></summary>
+                                    <input type="password" id="kigocloud_api_key" name="kigocloud_api_key" value="" autocomplete="new-password"
+                                           placeholder="<?php esc_attr_e('New key (leave empty to keep the saved one)', 'kigocloud-for-woocommerce'); ?>" />
+                                    <p><label><input type="checkbox" id="kigocloud_api_key_remove" name="kigocloud_api_key_remove" value="1" />
+                                        <?php esc_html_e('Remove', 'kigocloud-for-woocommerce'); ?></label></p>
+                                    <p class="description"><?php esc_html_e('Recommended. Create the key in Kigo.Cloud under Opcije > Integracije > API ključevi with the permissions Čitanje i pisanje (a read-only key cannot send orders), and choose API ključ under Postavke on the same screen. When a key is saved, the username and password below are not used.', 'kigocloud-for-woocommerce'); ?></p>
+                                </details>
+                            <?php else: ?>
+                            <input type="password" id="kigocloud_api_key" name="kigocloud_api_key" value="" autocomplete="new-password" placeholder="kgc_..." />
                             <p class="description"><?php esc_html_e('Recommended. Create the key in Kigo.Cloud under Opcije > Integracije > API ključevi with the permissions Čitanje i pisanje (a read-only key cannot send orders), and choose API ključ under Postavke on the same screen. When a key is saved, the username and password below are not used.', 'kigocloud-for-woocommerce'); ?></p>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php
+                    if ($saved_key !== '') {
+                        // With a key saved the username and password are not used: they fold
+                        // away under one line instead of looking like fields still to fill.
+                        ?>
+            </table>
+            <details class="kc-legacy">
+                <summary>
+                    <strong><?php esc_html_e('Legacy login: username and password', 'kigocloud-for-woocommerce'); ?></strong>
+                    <span><?php esc_html_e('Not used while an API key is saved.', 'kigocloud-for-woocommerce'); ?></span>
+                </summary>
+            <table class="form-table" role="presentation">
+                        <?php
+                    } else {
                     // The key and the username + password are two ways to log in, not
                     // three fields to fill: the line makes that visible.
                     ?>
@@ -561,6 +610,7 @@ class Woo_KigoCloud_Admin_Page
                         </td>
                     </tr>
                     <?php
+                    }
                 }
                 $this->text_field('kigocloud_username', __('API username', 'kigocloud-for-woocommerce'), array(
                     'description' => sprintf(
@@ -574,6 +624,9 @@ class Woo_KigoCloud_Admin_Page
                 ));
                 ?>
             </table>
+            <?php if ($saved_key !== ''): ?>
+            </details>
+            <?php endif; ?>
             <?php $this->close_form(); ?>
         </div>
         <?php $this->render_login_check(); ?>

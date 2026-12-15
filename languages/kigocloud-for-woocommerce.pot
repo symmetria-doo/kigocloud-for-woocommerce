@@ -1131,6 +1131,19 @@ msgstr ""
 msgid "Saved key: %s"
 msgstr ""
 
+msgid "The API key is saved and used to log in."
+msgstr ""
+
+#, php-format
+msgid "Key: %s"
+msgstr ""
+
+msgid "Replace or remove the key"
+msgstr ""
+
+msgid "Not used while an API key is saved."
+msgstr ""
+
 msgid "Test connection"
 msgstr ""
 
