@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.3.8
+Stable tag: 2.3.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.3.9 =
+* The Connection tab shows plainly that an API key is saved: a green box says the key is saved and used to log in, with the start of the key. The field for a new key and Remove are under "Replace or remove the key", and the username and password are folded away, as they are not used while a key is saved.
 
 = 2.3.8 =
 * New order action "Send to KigoCloud" on the order screen, for an order that has no Kigo.Cloud document because the sending failed (Kigo.Cloud did not answer or refused the order). The order is sent as on its status change, without changing the status and without WooCommerce e-mails to the customer. If the document is not created, the order notes say why. The action shows only for a placed order without a document whose payment method has a document type.
