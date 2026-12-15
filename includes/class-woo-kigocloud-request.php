@@ -255,7 +255,7 @@ if (!class_exists('Woo_KigoCloud_Request')) {
         /**
          * Name of the document type, as in the order note and the e-mail.
          *
-         * @param string  $documentType '1' invoice, '2' offer
+         * @param string  $documentType '1' invoice, '2' offer, '3' work order, '5' customer order
          * @param MO|null $translations From language_translations(); null = the shop's language.
          * @return string
          */
@@ -263,6 +263,12 @@ if (!class_exists('Woo_KigoCloud_Request')) {
         {
             if ((string) $documentType === '2') {
                 return $translations ? $translations->translate('Offer') : __('Offer', 'kigocloud-for-woocommerce');
+            }
+            if ((string) $documentType === '5') {
+                return $translations ? $translations->translate('Customer order') : __('Customer order', 'kigocloud-for-woocommerce');
+            }
+            if ((string) $documentType === '3') {
+                return $translations ? $translations->translate('Work order') : __('Work order', 'kigocloud-for-woocommerce');
             }
             return $translations ? $translations->translate('Invoice') : __('Invoice', 'kigocloud-for-woocommerce');
         }
@@ -337,88 +343,70 @@ if (!class_exists('Woo_KigoCloud_Request')) {
                 return;
             }
 
-            // Skip if a document already exists for this order, including one
-            // created by the KigoKasa plugin before this shop switched over.
-            $posId = $order->get_meta('_kigocloud_id_pos');
-            if (empty($posId)) {
-                $posId = $order->get_meta('_kigokasa_id_pos');
-            }
-            if (!empty($posId)) {
+            $rules = self::order_rules($order);
+            if (empty($rules)) {
                 return;
             }
+            foreach (Woo_KigoCloud_Rules::started_by($rules, $old_status, $new_status) as $rule) {
+                $this->send_once($order, $rule, $rules);
+            }
+        }
 
-		    // Get payment method and document type
-		    $payment_method = $order->get_payment_method();
-		    if (self::is_voucher_only($order)) {
-			    // paid in full with a gift voucher: no payment method, an invoice as soon as the order is placed
-			    $callApi = 0;
-		    } else {
-			    $documentType = get_option('kigocloud_pos_type-' . esc_attr($payment_method), '0'); // Default to '0' (Disabled)
-			    // If the document type is disabled, skip further processing
-			    if ($documentType === '0') {
-				    return;
-			    }
-
-			    // Check if the gateway is enabled
-			    $gateway = wc_get_payment_gateway_by_order($order);
-			    if (!$gateway) {
-				    return; // Skip if no gateway is associated with the order
-			    }
-
-			    $gateway_setting_key = 'kigocloud_on_status-' . esc_attr($payment_method);
-			    $callApi = get_option($gateway_setting_key, 0); // Default to 'Order Creation' (0)
-		    }
-
-		    /**
-		     * $callApi options:
-		     * '0' => __('Order Creation', 'kigocloud-for-woocommerce'),
-		     * '1' => __('Order Completed', 'kigocloud-for-woocommerce'),
-		     */
-
-		    // Determine if API call should be made based on status changes and settings
-		    $shouldCallApi = false;
-		    if ($callApi == 0) {
-			    // API call for "Order Creation": the first time the order enters one of these statuses,
-			    // whatever it was before (a failed payment paid on the second try, a block checkout draft,
-			    // a virtual order that goes straight to completed). Moving between them does not send again.
-			    $orderedStatuses = array('on-hold', 'processing', 'completed');
-			    $shouldCallApi = in_array($new_status, $orderedStatuses, true) && !in_array($old_status, $orderedStatuses, true);
-		    } elseif ($callApi == 1) {
-			    // API call for "Order Completed"
-			    $shouldCallApi = ($new_status === 'completed' && $old_status !== $new_status);
-		    }
-
-		    // Execute the API call if the conditions are met
-		    if ($shouldCallApi) {
-			    $this->send_once($order);
-		    }
-	    }
+        /**
+         * Rules for the order's payment method (Orders tab). An order paid in full with a gift voucher has no
+         * payment method: it gets an invoice as soon as it is placed.
+         *
+         * @param WC_Order $order
+         * @return array
+         */
+        private static function order_rules($order)
+        {
+            if (self::is_voucher_only($order)) {
+                return array(array(
+                    'status' => Woo_KigoCloud_Rules::PLACED,
+                    'type'   => Woo_KigoCloud_Rules::TYPE_INVOICE,
+                    'pdf'    => get_option('kigocloud_pdf_payment_type-' . esc_attr($order->get_payment_method())) === '1',
+                ));
+            }
+            $rules = Woo_KigoCloud_Rules::for_method($order->get_payment_method());
+            // only for a payment method WooCommerce still knows
+            if (empty($rules) || !wc_get_payment_gateway_by_order($order)) {
+                return array();
+            }
+            return $rules;
+        }
 
         /** Order action on the order screen that sends an order without a document again (since 2.3.8). */
         const ORDER_ACTION = 'kigocloud_send_order';
 
         /**
-         * Order with no KigoCloud document yet that the shop sends by its settings: placed (on hold,
-         * processing or completed), and a payment method with a document type, or paid by a gift voucher.
+         * Rules that the order's status asks for and that have not made their document (the sending failed:
+         * KigoCloud did not answer or refused the order).
          *
          * @param WC_Order $order
-         * @return bool
+         * @return array
          */
-        private static function can_send_again($order)
+        private static function rules_left($order)
         {
             if (!$order || Woo_KigoCloud_KigoKasa_Switch::is_kigokasa_active() || !self::has_credentials()) {
-                return false;
+                return array();
             }
-            if (!empty($order->get_meta('_kigocloud_id_pos')) || !empty($order->get_meta('_kigokasa_id_pos'))) {
-                return false;
+            $rules = self::order_rules($order);
+            $documents = Woo_KigoCloud_Rules::documents($order);
+            $status = $order->get_status();
+            if (count($rules) === 1) {
+                // one document per order (every shop before 2.4.0): as 2.3.9, an order that is placed and
+                // has no document can be sent, whatever status its rule waits for
+                $placed = in_array($status, Woo_KigoCloud_Rules::PLACED_STATUSES, true) || $status === $rules[0]['status'];
+                return ($placed && empty($documents)) ? $rules : array();
             }
-            if (!in_array($order->get_status(), array('on-hold', 'processing', 'completed'), true)) {
-                return false;
+            $left = array();
+            foreach (Woo_KigoCloud_Rules::due_at($rules, $status) as $rule) {
+                if (Woo_KigoCloud_Rules::may_make($documents, $rules, $rule['type'])) {
+                    $left[] = $rule;
+                }
             }
-            if (self::is_voucher_only($order)) {
-                return true;
-            }
-            return get_option('kigocloud_pos_type-' . esc_attr($order->get_payment_method()), '0') !== '0';
+            return $left;
         }
 
         /**
@@ -435,38 +423,39 @@ if (!class_exists('Woo_KigoCloud_Request')) {
                 global $theorder;
                 $order = $theorder;
             }
-            if ($order instanceof WC_Order && self::can_send_again($order)) {
+            if ($order instanceof WC_Order && self::rules_left($order)) {
                 $actions[self::ORDER_ACTION] = __('Send to KigoCloud', 'kigocloud-for-woocommerce');
             }
             return $actions;
         }
 
         /**
-         * Action `woocommerce_order_action_kigocloud_send_order`: sends the order as a status change would,
-         * once (send_once). The answer goes to the order notes: the document number on success (as
-         * always), the reason from the log otherwise.
+         * Action `woocommerce_order_action_kigocloud_send_order`: makes what the order's status asks for and
+         * is missing, as a status change would, once each (send_once). The answer goes to the order notes:
+         * the document number on success (as always), the reason from the log otherwise.
          *
          * @param WC_Order $order
          */
         public function on_order_action_send($order)
         {
-            if (!self::can_send_again($order)) {
-                return;
-            }
-            $this->send_once($order);
-            $order->read_meta_data(true);
-            if (!empty($order->get_meta('_kigocloud_id_pos'))) {
-                return;
-            }
-            $reason = '';
-            foreach (array_reverse((array) get_option('kigocloud_recent_logs', array())) as $log) {
-                if (isset($log['order_id']) && (int) $log['order_id'] === (int) $order->get_id()) {
-                    $reason = isset($log['message']) ? (string) $log['message'] : '';
-                    break;
+            $rules = self::order_rules($order);
+            foreach (self::rules_left($order) as $rule) {
+                $this->send_once($order, $rule, $rules);
+                $order->read_meta_data(true);
+                if (Woo_KigoCloud_Rules::has_type(Woo_KigoCloud_Rules::documents($order), $rule['type'])) {
+                    continue;
                 }
+                $reason = '';
+                foreach (array_reverse((array) get_option('kigocloud_recent_logs', array())) as $log) {
+                    if (isset($log['order_id']) && (int) $log['order_id'] === (int) $order->get_id()) {
+                        $reason = isset($log['message']) ? (string) $log['message'] : '';
+                        break;
+                    }
+                }
+                /* translators: %s: the reason KigoCloud gave */
+                $order->add_order_note(sprintf(__('KigoCloud: the document was not created. %s', 'kigocloud-for-woocommerce'), $reason));
+                return;
             }
-            /* translators: %s: the reason KigoCloud gave */
-            $order->add_order_note(sprintf(__('KigoCloud: the document was not created. %s', 'kigocloud-for-woocommerce'), $reason));
         }
 
         /**
@@ -474,9 +463,14 @@ if (!class_exists('Woo_KigoCloud_Request')) {
          * arriving together (payment callback and the customer's return) cannot
          * both create a document.
          *
+         * Every document type at most once per order: the documents of the order are read again under the
+         * lock, and Kigo.Cloud refuses a second one with the same internal_number and type.
+         *
          * @param WC_Order $order
+         * @param array    $rule  array('type' => pos_type, 'pdf' => bool)
+         * @param array    $rules all rules of the payment method
          */
-        private function send_once($order)
+        private function send_once($order, $rule, $rules)
         {
             global $wpdb;
 
@@ -491,8 +485,9 @@ if (!class_exists('Woo_KigoCloud_Request')) {
             try {
                 // The other request may have finished between the check above and the lock.
                 $order->read_meta_data(true);
-                if (empty($order->get_meta('_kigocloud_id_pos')) && empty($order->get_meta('_kigokasa_id_pos'))) {
-                    $this->execute_api_call('invoice/create', $order);
+                $documents = Woo_KigoCloud_Rules::documents($order);
+                if (Woo_KigoCloud_Rules::may_make($documents, $rules, $rule['type'])) {
+                    $this->execute_api_call('invoice/create', $order, $rule, Woo_KigoCloud_Rules::made_from($documents, $rule['type']));
                 }
             } finally {
                 if ((int) $locked === 1) {
@@ -503,18 +498,17 @@ if (!class_exists('Woo_KigoCloud_Request')) {
         }
 
         /**
-         * @param string   $command
-         * @param WC_Order $order
+         * @param string      $command
+         * @param WC_Order    $order
+         * @param array       $rule     array('type' => pos_type, 'pdf' => bool)
+         * @param string|null $fromType pos_type of the order's document the new one is made from
          * @return WP_Error
          */
-        private function execute_api_call($command, $order)
+        private function execute_api_call($command, $order, $rule, $fromType = null)
         {
             $orderData         = $order->get_data();
+            $documentType      = (string) $rule['type'];
             $voucherOnly       = self::is_voucher_only($order);
-            $documentType      = $voucherOnly ? '1' : get_option('kigocloud_pos_type' . '-' . esc_attr($orderData['payment_method']));
-            if ($documentType === '0') { // Disabled
-                return;
-            }
 
             $documentTypeTitle = self::document_type_title($documentType);
 
@@ -534,6 +528,10 @@ if (!class_exists('Woo_KigoCloud_Request')) {
             }
             $mainBody->note     = $invoiceNote . __('Web Order #', 'kigocloud-for-woocommerce') . $order->get_order_number();
             $mainBody->internal_number = 'web' . $order->get_order_number();
+            if ($fromType !== null) {
+                // Kigo.Cloud makes it from the order's earlier document with this internal_number
+                $mainBody->from_pos_type = (int) $fromType;
+            }
 
 			$fillMissingSKU = get_option('kigocloud_fill_empty_sku', 0);
 
@@ -833,6 +831,10 @@ if (!class_exists('Woo_KigoCloud_Request')) {
                 // HPOS-compatible meta storage. update_post_meta would
                 // bypass the HPOS orders table on stores that have
                 // migrated away from CPT order storage.
+                // the order's documents, and the last one in the meta the shop screens read
+                $documents = Woo_KigoCloud_Rules::documents($order);
+                $documents[] = array('type' => $documentType, 'id_pos' => isset($body->id_pos) ? (string) $body->id_pos : '', 'number' => $formattedPosNumber);
+                $order->update_meta_data(Woo_KigoCloud_Rules::DOCS_META, wp_json_encode($documents));
                 $order->update_meta_data('_kigocloud_id_pos', isset($body->id_pos) ? $body->id_pos : '');
                 $order->update_meta_data('_kigocloud_pos_number', $formattedPosNumber);
                 $order->update_meta_data('_kigocloud_doc_type', $documentTypeTitle);
@@ -841,8 +843,7 @@ if (!class_exists('Woo_KigoCloud_Request')) {
                 self::log_call($order->get_id(), $command, true, $documentTypeTitle . ' ' . $formattedPosNumber);
                 Woo_KigoCloud_Gift_Voucher::forget_order_vouchers($order);
 
-                $sendPdf = get_option('kigocloud_pdf_payment_type-' . esc_attr($orderData['payment_method']));
-                if ($sendPdf === '1') {
+                if (!empty($rule['pdf'])) {
                     // The order note above stays in the shop's language, the
                     // e-mail to a foreign customer goes out in the document's language.
                     $mailTitle = self::document_type_title($documentType, $translations);

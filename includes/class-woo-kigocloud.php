@@ -160,6 +160,7 @@ class Woo_KigoCloud {
         /**
          * The class responsible for API calls.
          */
+        require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-woo-kigocloud-rules.php';
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-woo-kigocloud-request.php';
         require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-woo-kigocloud-licence.php';
 

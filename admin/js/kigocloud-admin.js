@@ -64,6 +64,32 @@
         show(slug);
     });
 
+    // Orders tab: rules of a gateway (when the order is [status] -> [document]), added and removed here,
+    // saved with the form.
+    var ruleTemplate = document.getElementById('kc-rule-template');
+    function refreshRulesNone(cell) {
+        var none = cell.querySelector('.kc-rules-none');
+        if (none) { none.style.display = cell.querySelector('.kc-rule') ? 'none' : ''; }
+    }
+    document.querySelectorAll('.kigocloud-admin td.kc-rules').forEach(function (cell) {
+        cell.addEventListener('click', function (e) {
+            var target = e.target;
+            if (target.classList.contains('kc-rule-remove')) {
+                e.preventDefault();
+                var row = target.closest('.kc-rule');
+                if (row) { row.parentNode.removeChild(row); }
+                refreshRulesNone(cell);
+            } else if (target.classList.contains('kc-rule-add') && ruleTemplate) {
+                e.preventDefault();
+                var holder = document.createElement('div');
+                holder.innerHTML = ruleTemplate.innerHTML.split('__NAME__').join(cell.getAttribute('data-name'));
+                var row = holder.querySelector('.kc-rule');
+                if (row) { cell.insertBefore(row, target); }
+                refreshRulesNone(cell);
+            }
+        });
+    });
+
     // "Try with the demo account" only fills in the form. Nothing is sent
     // anywhere until the admin saves, exactly as with a login typed by hand.
     var demoBtn = document.getElementById('kigocloud-use-demo');

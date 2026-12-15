@@ -1443,3 +1443,45 @@ msgstr "Pošalji u KigoCloud"
 #: includes/class-woo-kigocloud-request.php
 msgid "KigoCloud: the document was not created. %s"
 msgstr "KigoCloud: dokument nije napravljen. %s"
+
+msgid "Customer order"
+msgstr "Narudžba kupca"
+
+msgid "Work order"
+msgstr "Radni nalog"
+
+msgid "Placed"
+msgstr "Zaprimljena"
+
+msgid "For each enabled gateway, choose the payment method in KigoCloud and add rules: when the order reaches a status, the chosen document is made in KigoCloud."
+msgstr "Za svaki uključeni način plaćanja odaberite način plaćanja u KigoCloudu i dodajte pravila: kad narudžba dođe u status, u KigoCloudu nastaje odabrani dokument."
+
+msgid "Each document type is made at most once per order, never two of the same. A document made after another one of the order is made from it in KigoCloud (offer, then customer order or work order, then invoice), as on the KigoCloud screen. Placed means the first time the order is on hold, processing or completed. Statuses of other plugins are on the list too."
+msgstr "Svaka vrsta dokumenta nastaje najviše jednom po narudžbi, nikad dva ista. Dokument koji nastaje nakon drugog dokumenta iste narudžbe radi se iz njega u KigoCloudu (ponuda, pa narudžba kupca ili radni nalog, pa račun), kao na ekranu KigoClouda. Zaprimljena znači prvi put kad je narudžba na čekanju, u obradi ili dovršena. Na popisu su i statusi drugih dodataka."
+
+msgid "Rules"
+msgstr "Pravila"
+
+msgid "Nothing is sent to KigoCloud for this gateway."
+msgstr "Za ovaj način plaćanja ništa se ne šalje u KigoCloud."
+
+msgid "+ Add rule"
+msgstr "+ Dodaj pravilo"
+
+msgid "When the order is"
+msgstr "Kad je narudžba"
+
+msgid "Order status"
+msgstr "Status narudžbe"
+
+msgid "Document in KigoCloud"
+msgstr "Dokument u KigoCloudu"
+
+msgid "No PDF to the customer"
+msgstr "Bez PDF-a kupcu"
+
+msgid "PDF to the customer"
+msgstr "PDF kupcu"
+
+msgid "Remove rule"
+msgstr "Ukloni pravilo"

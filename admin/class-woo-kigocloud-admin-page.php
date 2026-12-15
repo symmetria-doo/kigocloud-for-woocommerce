@@ -80,12 +80,21 @@ class Woo_KigoCloud_Admin_Page
                     continue;
                 }
                 $gid = esc_attr($gateway->id);
-                foreach (array('pos_type', 'payment_type', 'on_status', 'pdf_payment_type') as $stem) {
-                    register_setting('kigocloud_settings', 'kigocloud_' . $stem . '-' . $gid, array(
-                        'type'              => 'string',
-                        'sanitize_callback' => 'sanitize_text_field',
-                    ));
-                }
+                register_setting('kigocloud_settings', 'kigocloud_payment_type-' . $gid, array(
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ));
+                // Since 2.4.0 the rules replace the document type, Trigger on and Send PDF of the method.
+                // Those are no longer on the form and no longer registered, so saving leaves them as they
+                // are: the rules are read from them until the first save, and an older version still works.
+                $rulesOption = Woo_KigoCloud_Rules::OPTION . $gid;
+                register_setting('kigocloud_settings', $rulesOption, array(
+                    'type'              => 'string',
+                    // WordPress passes the callback only the value
+                    'sanitize_callback' => function ($value) use ($rulesOption) {
+                        return Woo_KigoCloud_Rules::sanitize($value, $rulesOption);
+                    },
+                ));
             }
         }
     }
@@ -236,6 +245,14 @@ class Woo_KigoCloud_Admin_Page
             }
             .kigocloud-admin .kc-gateway-table th { background: #f6f7f7; }
             .kigocloud-admin .kc-gateway-table select { width: 100%; }
+            .kigocloud-admin .kc-gateway-table td { vertical-align: top; }
+            .kigocloud-admin .kc-gateway-table td.kc-rules { background: #f6fbff; }
+            .kigocloud-admin .kc-rule { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+            .kigocloud-admin .kc-rule .kc-rule-when { color: #50575e; white-space: nowrap; }
+            .kigocloud-admin .kc-gateway-table .kc-rule select { width: auto; min-width: 0; flex: 1 1 auto; max-width: 220px; }
+            .kigocloud-admin .kc-rule .kc-rule-arrow { color: #2271b1; font-weight: 600; }
+            .kigocloud-admin .kc-rule .kc-rule-remove { border: 0; background: none; color: #b32d2e; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+            .kigocloud-admin .kc-rules-none { color: #646970; margin: 0 0 6px; }
             .kigocloud-admin .kc-logs { width: 100%; border-collapse: collapse; font-size: 12px; }
             .kigocloud-admin .kc-logs th, .kigocloud-admin .kc-logs td { padding: 6px 8px; border-bottom: 1px solid #f0f0f1; vertical-align: top; }
             .kigocloud-admin .kc-logs th { background: #f6f7f7; text-align: left; }
@@ -917,7 +934,10 @@ class Woo_KigoCloud_Admin_Page
         <div class="kc-card">
             <h2><?php esc_html_e('Payment gateways', 'kigocloud-for-woocommerce'); ?></h2>
             <p class="kc-desc">
-                <?php esc_html_e('For each enabled gateway, choose the document type, payment method, and the order status that triggers the KigoCloud API call.', 'kigocloud-for-woocommerce'); ?>
+                <?php esc_html_e('For each enabled gateway, choose the payment method in KigoCloud and add rules: when the order reaches a status, the chosen document is made in KigoCloud.', 'kigocloud-for-woocommerce'); ?>
+            </p>
+            <p class="kc-desc">
+                <?php esc_html_e('Each document type is made at most once per order, never two of the same. A document made after another one of the order is made from it in KigoCloud (offer, then customer order or work order, then invoice), as on the KigoCloud screen. Placed means the first time the order is on hold, processing or completed. Statuses of other plugins are on the list too.', 'kigocloud-for-woocommerce'); ?>
             </p>
             <?php $this->render_gateways_table(); ?>
         </div>
@@ -967,37 +987,29 @@ class Woo_KigoCloud_Admin_Page
         }
 
         $this->open_form('kigocloud_orders');
+        $statuses = Woo_KigoCloud_Rules::statuses();
+        $types    = Woo_KigoCloud_Rules::document_types();
         ?>
         <table class="kc-gateway-table">
             <thead>
                 <tr>
-                    <th><?php esc_html_e('Gateway', 'kigocloud-for-woocommerce'); ?></th>
-                    <th><?php esc_html_e('Document type', 'kigocloud-for-woocommerce'); ?></th>
-                    <th><?php esc_html_e('Payment method', 'kigocloud-for-woocommerce'); ?></th>
-                    <th><?php esc_html_e('Trigger on', 'kigocloud-for-woocommerce'); ?></th>
-                    <th><?php esc_html_e('Send PDF', 'kigocloud-for-woocommerce'); ?></th>
+                    <th style="width:18%;"><?php esc_html_e('Gateway', 'kigocloud-for-woocommerce'); ?></th>
+                    <th style="width:14%;"><?php esc_html_e('Payment method', 'kigocloud-for-woocommerce'); ?></th>
+                    <th><?php esc_html_e('Rules', 'kigocloud-for-woocommerce'); ?></th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($gateways as $gw):
                     $gid = esc_attr($gw->id);
-                    $pos_type      = (string) get_option('kigocloud_pos_type-' . $gid, '0');
                     $payment_type  = (string) get_option('kigocloud_payment_type-' . $gid, 'T');
                     if ($payment_type === 'C') { // Cheque is no longer offered, the order is sent as Other
                         $payment_type = 'O';
                     }
-                    $on_status     = (string) get_option('kigocloud_on_status-' . $gid, '1');
-                    $pdf           = (string) get_option('kigocloud_pdf_payment_type-' . $gid, '0');
+                    $rules = Woo_KigoCloud_Rules::for_method($gid);
+                    $name  = Woo_KigoCloud_Rules::OPTION . $gid;
                 ?>
                 <tr>
                     <td><strong><?php echo esc_html($gw->title); ?></strong><br><small><code><?php echo esc_html($gid); ?></code></small></td>
-                    <td>
-                        <select name="kigocloud_pos_type-<?php echo esc_attr($gid); ?>">
-                            <option value="0"<?php selected($pos_type, '0'); ?>><?php esc_html_e('Disabled', 'kigocloud-for-woocommerce'); ?></option>
-                            <option value="1"<?php selected($pos_type, '1'); ?>><?php esc_html_e('Invoice', 'kigocloud-for-woocommerce'); ?></option>
-                            <option value="2"<?php selected($pos_type, '2'); ?>><?php esc_html_e('Offer', 'kigocloud-for-woocommerce'); ?></option>
-                        </select>
-                    </td>
                     <td>
                         <select name="kigocloud_payment_type-<?php echo esc_attr($gid); ?>">
                             <option value="T"<?php selected($payment_type, 'T'); ?>><?php esc_html_e('Transaction account', 'kigocloud-for-woocommerce'); ?></option>
@@ -1006,24 +1018,65 @@ class Woo_KigoCloud_Admin_Page
                             <option value="O"<?php selected($payment_type, 'O'); ?>><?php esc_html_e('Other', 'kigocloud-for-woocommerce'); ?></option>
                         </select>
                     </td>
-                    <td>
-                        <select name="kigocloud_on_status-<?php echo esc_attr($gid); ?>">
-                            <option value="0"<?php selected($on_status, '0'); ?>><?php esc_html_e('Order created', 'kigocloud-for-woocommerce'); ?></option>
-                            <option value="1"<?php selected($on_status, '1'); ?>><?php esc_html_e('Order completed', 'kigocloud-for-woocommerce'); ?></option>
-                        </select>
-                    </td>
-                    <td>
-                        <select name="kigocloud_pdf_payment_type-<?php echo esc_attr($gid); ?>">
-                            <option value="0"<?php selected($pdf, '0'); ?>><?php esc_html_e('No', 'kigocloud-for-woocommerce'); ?></option>
-                            <option value="1"<?php selected($pdf, '1'); ?>><?php esc_html_e('Yes', 'kigocloud-for-woocommerce'); ?></option>
-                        </select>
+                    <td class="kc-rules" data-name="<?php echo esc_attr($name); ?>">
+                        <?php // always posted, so a method with every rule removed saves no rules ?>
+                        <input type="hidden" name="<?php echo esc_attr($name); ?>[present]" value="1" />
+                        <p class="kc-rules-none"<?php echo empty($rules) ? '' : ' style="display:none;"'; ?>><?php esc_html_e('Nothing is sent to KigoCloud for this gateway.', 'kigocloud-for-woocommerce'); ?></p>
+                        <?php foreach ($rules as $rule) {
+                            $this->render_rule_row($name, $statuses, $types, $rule);
+                        } ?>
+                        <button type="button" class="button kc-rule-add"><?php esc_html_e('+ Add rule', 'kigocloud-for-woocommerce'); ?></button>
                     </td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <template id="kc-rule-template"><?php
+            $this->render_rule_row('__NAME__', $statuses, $types, array('status' => 'completed', 'type' => Woo_KigoCloud_Rules::TYPE_INVOICE, 'pdf' => false));
+        ?></template>
         <?php
         $this->close_form(__('Save gateways', 'kigocloud-for-woocommerce'));
+    }
+
+    /**
+     * One rule of a gateway: when the order reaches [status] -> [document], PDF to the customer.
+     *
+     * @param string $name     option name (or __NAME__ in the template)
+     * @param array  $statuses Woo_KigoCloud_Rules::statuses()
+     * @param array  $types    Woo_KigoCloud_Rules::document_types()
+     * @param array  $rule
+     */
+    private function render_rule_row($name, $statuses, $types, $rule)
+    {
+        if (!isset($types[$rule['type']])) {
+            // saved before 2.4.0 with an empty document type: Kigo.Cloud makes an offer of it
+            $rule['type'] = Woo_KigoCloud_Rules::TYPE_OFFER;
+        }
+        if (!isset($statuses[$rule['status']])) {
+            // a status of a plugin that is switched off: kept, so saving does not drop the rule
+            $statuses[$rule['status']] = $rule['status'];
+        }
+        ?>
+        <div class="kc-rule">
+            <span class="kc-rule-when"><?php esc_html_e('When the order is', 'kigocloud-for-woocommerce'); ?></span>
+            <select name="<?php echo esc_attr($name); ?>[status][]" aria-label="<?php esc_attr_e('Order status', 'kigocloud-for-woocommerce'); ?>">
+                <?php foreach ($statuses as $value => $label): ?>
+                    <option value="<?php echo esc_attr($value); ?>"<?php selected($rule['status'], $value); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <span class="kc-rule-arrow" aria-hidden="true">&rarr;</span>
+            <select name="<?php echo esc_attr($name); ?>[type][]" aria-label="<?php esc_attr_e('Document in KigoCloud', 'kigocloud-for-woocommerce'); ?>">
+                <?php foreach ($types as $value => $label): ?>
+                    <option value="<?php echo esc_attr($value); ?>"<?php selected($rule['type'], (string) $value); ?>><?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select name="<?php echo esc_attr($name); ?>[pdf][]" aria-label="<?php esc_attr_e('Send PDF', 'kigocloud-for-woocommerce'); ?>">
+                <option value="0"<?php selected(!empty($rule['pdf']), false); ?>><?php esc_html_e('No PDF to the customer', 'kigocloud-for-woocommerce'); ?></option>
+                <option value="1"<?php selected(!empty($rule['pdf']), true); ?>><?php esc_html_e('PDF to the customer', 'kigocloud-for-woocommerce'); ?></option>
+            </select>
+            <button type="button" class="kc-rule-remove" title="<?php esc_attr_e('Remove rule', 'kigocloud-for-woocommerce'); ?>" aria-label="<?php esc_attr_e('Remove rule', 'kigocloud-for-woocommerce'); ?>">&times;</button>
+        </div>
+        <?php
     }
 
     private function render_tab_r1()

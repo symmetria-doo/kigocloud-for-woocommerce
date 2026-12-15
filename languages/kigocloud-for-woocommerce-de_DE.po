@@ -495,3 +495,45 @@ msgstr "An KigoCloud senden"
 #: includes/class-woo-kigocloud-request.php
 msgid "KigoCloud: the document was not created. %s"
 msgstr "KigoCloud: Das Dokument wurde nicht erstellt. %s"
+
+msgid "Customer order"
+msgstr "Kundenauftrag"
+
+msgid "Work order"
+msgstr "Arbeitsauftrag"
+
+msgid "Placed"
+msgstr "Eingegangen"
+
+msgid "For each enabled gateway, choose the payment method in KigoCloud and add rules: when the order reaches a status, the chosen document is made in KigoCloud."
+msgstr "Wählen Sie für jede aktivierte Zahlungsart die Zahlungsart in KigoCloud und fügen Sie Regeln hinzu: Erreicht die Bestellung einen Status, wird in KigoCloud das gewählte Dokument erstellt."
+
+msgid "Each document type is made at most once per order, never two of the same. A document made after another one of the order is made from it in KigoCloud (offer, then customer order or work order, then invoice), as on the KigoCloud screen. Placed means the first time the order is on hold, processing or completed. Statuses of other plugins are on the list too."
+msgstr "Jede Dokumentart wird pro Bestellung höchstens einmal erstellt, nie zwei gleiche. Ein Dokument, das nach einem anderen Dokument der Bestellung entsteht, wird in KigoCloud daraus erstellt (Angebot, dann Kundenauftrag oder Arbeitsauftrag, dann Rechnung), wie im KigoCloud-Bildschirm. Eingegangen bedeutet: zum ersten Mal in Wartestellung, in Bearbeitung oder abgeschlossen. Auch Status anderer Plugins stehen in der Liste."
+
+msgid "Rules"
+msgstr "Regeln"
+
+msgid "Nothing is sent to KigoCloud for this gateway."
+msgstr "Für diese Zahlungsart wird nichts an KigoCloud gesendet."
+
+msgid "+ Add rule"
+msgstr "+ Regel hinzufügen"
+
+msgid "When the order is"
+msgstr "Wenn die Bestellung"
+
+msgid "Order status"
+msgstr "Bestellstatus"
+
+msgid "Document in KigoCloud"
+msgstr "Dokument in KigoCloud"
+
+msgid "No PDF to the customer"
+msgstr "Kein PDF an den Kunden"
+
+msgid "PDF to the customer"
+msgstr "PDF an den Kunden"
+
+msgid "Remove rule"
+msgstr "Regel entfernen"

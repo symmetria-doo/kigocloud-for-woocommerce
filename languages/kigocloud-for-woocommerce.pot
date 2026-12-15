@@ -1375,3 +1375,45 @@ msgstr ""
 #: includes/class-woo-kigocloud-request.php
 msgid "KigoCloud: the document was not created. %s"
 msgstr ""
+
+msgid "Customer order"
+msgstr ""
+
+msgid "Work order"
+msgstr ""
+
+msgid "Placed"
+msgstr ""
+
+msgid "For each enabled gateway, choose the payment method in KigoCloud and add rules: when the order reaches a status, the chosen document is made in KigoCloud."
+msgstr ""
+
+msgid "Each document type is made at most once per order, never two of the same. A document made after another one of the order is made from it in KigoCloud (offer, then customer order or work order, then invoice), as on the KigoCloud screen. Placed means the first time the order is on hold, processing or completed. Statuses of other plugins are on the list too."
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Nothing is sent to KigoCloud for this gateway."
+msgstr ""
+
+msgid "+ Add rule"
+msgstr ""
+
+msgid "When the order is"
+msgstr ""
+
+msgid "Order status"
+msgstr ""
+
+msgid "Document in KigoCloud"
+msgstr ""
+
+msgid "No PDF to the customer"
+msgstr ""
+
+msgid "PDF to the customer"
+msgstr ""
+
+msgid "Remove rule"
+msgstr ""
