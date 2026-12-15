@@ -245,6 +245,9 @@ class Woo_KigoCloud_Admin_Page
             }
             .kigocloud-admin .kc-gateway-table th { background: #f6f7f7; }
             .kigocloud-admin .kc-gateway-table select { width: 100%; }
+            /* Payment method: as wide as its longest option (Transaction account), never cut */
+            .kigocloud-admin .kc-gateway-table .kc-col-payment { width: 1%; white-space: nowrap; }
+            .kigocloud-admin .kc-gateway-table td.kc-col-payment select { width: auto; min-width: 100%; }
             .kigocloud-admin .kc-gateway-table td { vertical-align: top; }
             .kigocloud-admin .kc-gateway-table td.kc-rules { background: #f6fbff; }
             .kigocloud-admin .kc-rule { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -994,7 +997,7 @@ class Woo_KigoCloud_Admin_Page
             <thead>
                 <tr>
                     <th style="width:18%;"><?php esc_html_e('Gateway', 'kigocloud-for-woocommerce'); ?></th>
-                    <th style="width:14%;"><?php esc_html_e('Payment method', 'kigocloud-for-woocommerce'); ?></th>
+                    <th class="kc-col-payment"><?php esc_html_e('Payment method', 'kigocloud-for-woocommerce'); ?></th>
                     <th><?php esc_html_e('Rules', 'kigocloud-for-woocommerce'); ?></th>
                 </tr>
             </thead>
@@ -1010,7 +1013,7 @@ class Woo_KigoCloud_Admin_Page
                 ?>
                 <tr>
                     <td><strong><?php echo esc_html($gw->title); ?></strong><br><small><code><?php echo esc_html($gid); ?></code></small></td>
-                    <td>
+                    <td class="kc-col-payment">
                         <select name="kigocloud_payment_type-<?php echo esc_attr($gid); ?>">
                             <option value="T"<?php selected($payment_type, 'T'); ?>><?php esc_html_e('Transaction account', 'kigocloud-for-woocommerce'); ?></option>
                             <option value="K"<?php selected($payment_type, 'K'); ?>><?php esc_html_e('Card', 'kigocloud-for-woocommerce'); ?></option>

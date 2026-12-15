@@ -4,6 +4,11 @@ All notable changes to KigoCloud for WooCommerce are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.2] - 2026-12-15
+
+### Fixed
+- Orders tab: the Payment method column (`.kc-col-payment`) takes the width of its longest option instead of 14 %, so "Transaction account" (Transakcijski račun) is no longer cut off. wordpress.org screenshot 2 retaken.
+
 ## [2.4.1] - 2026-12-15
 
 ### Changed

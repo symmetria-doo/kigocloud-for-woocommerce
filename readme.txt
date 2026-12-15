@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.4.2 =
+* Orders tab: the Payment method column is as wide as its longest choice, so "Transaction account" (Transakcijski račun) is no longer cut off.
 
 = 2.4.1 =
 * Description and screenshots describe the rules per payment method of 2.4.0: the Orders tab with an offer when a card payment is placed and the invoice when the order is completed, and the Connection tab with the API key. No change in the code.
@@ -351,6 +354,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 Older versions: https://github.com/symmetria-doo/kigocloud-for-woocommerce/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 2.4.2 =
+The Payment method column on the Orders tab no longer cuts off "Transaction account".
 
 = 2.4.1 =
 Description and screenshots only, no change in the code.
