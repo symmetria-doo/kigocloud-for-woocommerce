@@ -776,7 +776,17 @@ class Woo_KigoCloud_Admin_Page
         <tr>
             <th scope="row"><?php esc_html_e('Base prices (anchor prices)', 'kigocloud-for-woocommerce'); ?></th>
             <td>
-                <?php if ($reason === ''): ?>
+                <?php if ($reason === '' && !empty($source['pushed'])): ?>
+                    <p><span class="kc-status-ok"><?php
+                        echo esc_html(sprintf(
+                            /* translators: 1: number of products, 2: date and time */
+                            __('%1$d products have the base price that Kigo.Cloud writes to them with the product sync, checked on %2$s.', 'kigocloud-for-woocommerce'),
+                            isset($source['count']) ? (int) $source['count'] : 0,
+                            wp_date(get_option('date_format') . ' ' . get_option('time_format'), isset($source['time']) ? (int) $source['time'] : time())
+                        ));
+                    ?></span></p>
+                    <p class="description"><?php esc_html_e('The plugin then does not read the item list from Kigo.Cloud every hour. When a product without a base price from Kigo.Cloud appears, it reads the base price by the product SKU again.', 'kigocloud-for-woocommerce'); ?></p>
+                <?php elseif ($reason === ''): ?>
                     <?php $stale = isset($source['time']) && (time() - (int) $source['time']) > Woo_KigoCloud_Pricelist::STALE_AFTER; ?>
                     <p><span class="<?php echo $stale ? 'kc-status-bad' : 'kc-status-ok'; ?>"><?php
                         echo esc_html(sprintf(

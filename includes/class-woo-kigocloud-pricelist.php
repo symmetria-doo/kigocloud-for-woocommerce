@@ -699,6 +699,13 @@ class Woo_KigoCloud_Pricelist
         if (!self::anchor_wanted()) {
             return 0;
         }
+        // Kigo.Cloud writes the anchor price to every product itself: nothing to read.
+        $pushed = self::pushed_count();
+        if ($pushed !== null) {
+            self::store_anchor_source(array('reason' => '', 'count' => $pushed, 'pushed' => 1));
+            delete_option(self::OPTION_ANCHOR_MISSING);
+            return $pushed;
+        }
         $index = array('day' => current_time('Y-m-d'), 'ref' => array(), 'barcode' => array());
         $count = 0;
         // 20 pages of 3000: far more items than a shop has.
@@ -740,6 +747,43 @@ class Woo_KigoCloud_Pricelist
         }
 
         return $count;
+    }
+
+    /**
+     * When Kigo.Cloud writes the anchor price to the products itself (licence: pushed, for this shop)
+     * and every published product and variation with a price has one, the number of them; otherwise
+     * null, and the item list is read as before (a product Kigo.Cloud does not sync still gets its
+     * anchor price by its SKU). Variable and grouped products have no price of their own.
+     *
+     * @return int|null
+     */
+    private static function pushed_count()
+    {
+        global $wpdb;
+        if (!class_exists('Woo_KigoCloud_Licence') || !Woo_KigoCloud_Licence::kigo_pushes_anchor()) {
+            return null;
+        }
+        $rows = $wpdb->get_results(
+            "SELECT (a.meta_value IS NOT NULL AND a.meta_value <> '') AS has_anchor, COUNT(*) AS n FROM {$wpdb->posts} p"
+            . " JOIN {$wpdb->postmeta} pr ON pr.post_id = p.ID AND pr.meta_key = '_price' AND pr.meta_value <> ''"
+            . " LEFT JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = '_kigo_anchor_price'"
+            . " WHERE p.post_type IN ('product', 'product_variation') AND p.post_status = 'publish'"
+            . " AND p.ID NOT IN (SELECT tr.object_id FROM {$wpdb->term_relationships} tr"
+            . " JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id"
+            . " JOIN {$wpdb->terms} t ON t.term_id = tt.term_id"
+            . " WHERE tt.taxonomy = 'product_type' AND t.slug IN ('variable', 'grouped'))"
+            . ' GROUP BY has_anchor'
+        );
+        $with = 0;
+        foreach ((array) $rows as $row) {
+            if ((int) $row->has_anchor === 1) {
+                $with += (int) $row->n;
+            } elseif ((int) $row->n > 0) {
+                return null;
+            }
+        }
+
+        return $with > 0 ? $with : null;
     }
 
     /**

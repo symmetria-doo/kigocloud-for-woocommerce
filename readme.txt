@@ -4,7 +4,7 @@ Tags: fiskalizacija, sidrena cijena, cjenik, croatia, fiscalization
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.4.2
+Stable tag: 2.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 5.0
@@ -140,6 +140,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 4. An order with the fiscalized Kigo.Cloud invoice number.
 
 == Changelog ==
+
+= 2.4.3 =
+* Anchor prices: when Kigo.Cloud writes the anchor price to the products of this shop itself with the product sync (Kigo.Cloud from 27.12.2026) and every published product already has it, the plugin no longer reads the item list from Kigo.Cloud every hour. As soon as a product without an anchor price from Kigo.Cloud appears, it reads the anchor prices by the product SKU again. The Price list tab shows which of the two is in use.
 
 = 2.4.2 =
 * Orders tab: the Payment method column is as wide as its longest choice, so "Transaction account" (Transakcijski račun) is no longer cut off.
@@ -354,6 +357,9 @@ Kigo.Cloud privacy policy: https://www.kigocloud.com/zastita-osobnih-podataka
 Older versions: https://github.com/symmetria-doo/kigocloud-for-woocommerce/blob/main/CHANGELOG.md
 
 == Upgrade Notice ==
+
+= 2.4.3 =
+Fewer reads from Kigo.Cloud when Kigo.Cloud writes the anchor prices to the products itself.
 
 = 2.4.2 =
 The Payment method column on the Orders tab no longer cuts off "Transaction account".

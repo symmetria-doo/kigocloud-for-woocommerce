@@ -167,6 +167,24 @@ class Woo_KigoCloud_Licence
     }
 
     /**
+     * Kigo.Cloud itself writes the anchor price to the products of this shop with the product sync
+     * (Business): its licence names this shop's host. Then the hourly read of the whole item list is
+     * needed only for products that have no anchor price from Kigo.Cloud.
+     *
+     * @return bool
+     */
+    public static function kigo_pushes_anchor()
+    {
+        $data = self::data();
+        if ($data === null || empty($data['anchor_prices']['pushed']) || empty($data['anchor_prices']['pushed_shop'])) {
+            return false;
+        }
+        $own = strtolower(preg_replace('/^www\./i', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)));
+
+        return $own !== '' && $own === strtolower((string) $data['anchor_prices']['pushed_shop']);
+    }
+
+    /**
      * The deposit (povratna naknada) is switched on in Kigo.Cloud (Opcije, Standard and above). Unlike the
      * anchor prices it is off while unknown, so a shop sees the product field only when Kigo.Cloud has said so.
      *

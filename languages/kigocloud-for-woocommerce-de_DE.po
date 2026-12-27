@@ -116,6 +116,13 @@ msgid "Base prices (anchor prices)"
 msgstr "Basispreise (Ankerpreise)"
 
 #, php-format
+msgid "%1$d products have the base price that Kigo.Cloud writes to them with the product sync, checked on %2$s."
+msgstr "%1$d Produkte haben den Basispreis, den Kigo.Cloud ihnen mit dem Produktabgleich schreibt, geprüft am %2$s."
+
+msgid "The plugin then does not read the item list from Kigo.Cloud every hour. When a product without a base price from Kigo.Cloud appears, it reads the base price by the product SKU again."
+msgstr "Das Plugin liest die Artikelliste dann nicht stündlich aus Kigo.Cloud. Erscheint ein Produkt ohne Basispreis aus Kigo.Cloud, liest es die Basispreise wieder nach der Produkt-SKU."
+
+#, php-format
 msgid "%1$d items, read from Kigo.Cloud (Sidrene cijene, newest reference day) on %2$s."
 msgstr "%1$d Artikel, aus Kigo.Cloud gelesen (Sidrene cijene, neuester Referenztag) am %2$s."
 

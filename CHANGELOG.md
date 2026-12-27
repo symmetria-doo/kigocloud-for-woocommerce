@@ -4,6 +4,15 @@ All notable changes to KigoCloud for WooCommerce are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.3] - 2026-12-27
+
+### Changed
+- Anchor prices: `Woo_KigoCloud_Licence::kigo_pushes_anchor()` is true when `licence/info` answers `anchor_prices.pushed` with `pushed_shop` equal to the host of `home_url()` (lowercase, without www). Kigo.Cloud from 27.12.2026 then writes `_kigo_anchor_price` itself with the product sync. The hourly `refresh_anchor_prices` then counts the published, priced products and variations (variable and grouped parents left out) and, when every one has `_kigo_anchor_price`, skips the `item/list` pull and records the source as `pushed`. One product without it brings the pull back, so products not linked by the sync keep their anchor price by SKU or GTIN.
+- The Price list tab says how many products have the base price Kigo.Cloud writes and when that was checked.
+
+### Unchanged
+- Against a Kigo.Cloud without `anchor_prices.pushed`, or for another shop, the plugin reads the item list every hour as in 2.4.2.
+
 ## [2.4.2] - 2026-12-15
 
 ### Fixed
